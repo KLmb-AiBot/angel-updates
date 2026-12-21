@@ -55,7 +55,7 @@ def version_page(e: dict) -> str:
     v = html.escape(e["version"])
     links = []
     if e.get("items"):
-        links.append('<a class="btn" href="items.html">物品圖鑑（含圖示）</a>')
+        links.append(f'<a class="btn" href="items.html">{e.get("items_label", "物品圖鑑（含圖示）")}</a>')
     if e.get("cards"):
         links.append('<a class="btn" href="#cards">分類圖卡</a>')
     body = [
