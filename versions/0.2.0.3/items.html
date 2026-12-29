@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0.2.0.3 物品更新圖鑑</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>[hidden] { display: none !important; }
+/* 版面：單欄圖鑑，上方摘要＋黏住的區段列與搜尋；每區是一組物品格，圖示一律像素放大 */
+:root {
+  --bg: #eef2f7;
+  --panel: #ffffff;
+  --panel-2: #f6f8fb;
+  --line: #d7dee8;
+  --fg: #182231;
+  --muted: #5b6878;
+  --accent: #2c64a8;
+  --gold: #a87414;
+  --new: #23804f;
+  --down: #b0452f;
+  --up: #23804f;
+  --chip: #e3ebf5;
+  --icon-bg: #dfe6ef;
+  --font-body: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+  --font-num: "Space Grotesk", "Noto Sans TC", sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10151d; --panel: #171e28; --panel-2: #1c2531; --line: #2a3544; --fg: #e4e9f0;
+    --muted: #93a1b3; --accent: #7fb0ea; --gold: #e0b35a; --new: #5fc68f; --down: #ef8a73; --up: #5fc68f;
+    --chip: #223042; --icon-bg: #232e3c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10151d; --panel: #171e28; --panel-2: #1c2531; --line: #2a3544; --fg: #e4e9f0;
+  --muted: #93a1b3; --accent: #7fb0ea; --gold: #e0b35a; --new: #5fc68f; --down: #ef8a73; --up: #5fc68f;
+  --chip: #223042; --icon-bg: #232e3c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.6;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap {
+  max-width: 1080px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+header.top { padding-block: 40px 20px; }
+.eyebrow { font-size: 12px; letter-spacing: .12em; color: var(--muted); font-weight: 500; }
+h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.2; margin: 6px 0 10px; font-weight: 900; text-wrap: balance; }
+h1 .ver { font-family: var(--font-num); font-weight: 700; color: var(--accent); }
+h1 .ver s { color: var(--muted); text-decoration-thickness: 2px; }
+.lede { color: var(--muted); max-width: 65ch; margin: 0; }
+.summary { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 22px; }
+.summary a {
+  display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 10px;
+  background: var(--panel); border: 1px solid var(--line); color: inherit; text-decoration: none;
+}
+.summary a:hover, .summary a:focus-visible { border-color: var(--accent); outline: none; }
+.summary b { font-family: var(--font-num); font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.summary span { font-size: 13px; color: var(--muted); }
+
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  border-bottom: 1px solid var(--line); padding-block: 10px;
+}
+.bar .wrap { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 4px 12px; flex: 1 1 420px; min-width: 0; }
+.bar nav a { color: var(--muted); text-decoration: none; font-size: 14px; white-space: nowrap; }
+.bar nav a:hover, .bar nav a:focus-visible { color: var(--accent); }
+.search { flex: 0 1 240px; min-width: 0; }
+.search input {
+  width: 100%; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--fg); font: inherit; font-size: 14px;
+}
+.search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+main { padding-block: 8px 60px; }
+section { padding-top: 34px; scroll-margin-top: 70px; }
+section > h2 { font-size: 22px; margin: 0 0 4px; font-weight: 700; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+section > h2 .n { font-family: var(--font-num); font-size: 15px; color: var(--muted); font-weight: 500; }
+.tag { font-size: 12px; padding: 1px 8px; border-radius: 99px; font-weight: 500; letter-spacing: .04em; }
+.tag.add { background: color-mix(in srgb, var(--new) 16%, transparent); color: var(--new); }
+.tag.chg { background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold); }
+.tag.ren { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+.note { color: var(--muted); margin: 0 0 14px; max-width: 70ch; }
+h3 { font-size: 15px; margin: 18px 0 8px; color: var(--muted); font-weight: 500; }
+
+.ico {
+  width: 44px; height: 44px; flex: none; border-radius: 8px; background: var(--icon-bg);
+  display: grid; place-items: center; overflow: hidden;
+}
+.ico img { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; }
+.ico.none::after { content: "無圖"; font-size: 11px; color: var(--muted); }
+.id { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.card {
+  display: flex; gap: 10px; align-items: center; padding: 8px 10px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 10px; min-width: 0;
+}
+.card .t { min-width: 0; }
+.card .t b { display: block; font-weight: 500; overflow-wrap: anywhere; }
+
+.shop { display: grid; gap: 8px; }
+.shop-row {
+  display: grid; grid-template-columns: minmax(0, 1.1fr) auto minmax(0, 2fr); gap: 10px; align-items: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px;
+}
+.shop-row .arrow { color: var(--muted); font-family: var(--font-num); }
+.shop-row .boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.pair { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.pair b { font-weight: 500; overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .shop-row { grid-template-columns: 1fr; }
+  .shop-row .arrow { transform: rotate(90deg); justify-self: start; padding-left: 14px; }
+}
+
+.tbl-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+th { font-weight: 500; color: var(--muted); font-size: 13px; background: var(--panel-2); white-space: nowrap; }
+td.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.old { color: var(--muted); text-decoration: line-through; }
+.to { color: var(--muted); padding: 0 4px; }
+.up { color: var(--up); font-weight: 700; }
+.down { color: var(--down); font-weight: 700; }
+.namecell { display: flex; gap: 10px; align-items: center; min-width: 180px; }
+
+.icons { display: flex; flex-wrap: wrap; gap: 6px; }
+.icons .ico { width: 48px; height: 48px; }
+.swap { display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.swap .t { min-width: 0; margin-left: 4px; }
+.swap .t b { font-weight: 500; display: block; overflow-wrap: anywhere; }
+.drop { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 10px; }
+.drop + .drop { margin-top: 8px; }
+.drop .head { display: flex; gap: 10px; align-items: center; font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 99px; background: var(--chip); font-size: 13px; }
+.chip .ico { width: 28px; height: 28px; border-radius: 99px; }
+.chip .ico img { width: 26px; height: 26px; }
+.chip em { font-style: normal; font-family: var(--font-num); color: var(--muted); }
+.impact td:nth-child(2) { white-space: nowrap; font-weight: 700; }
+.impact .ok { color: var(--new); }
+.impact .minor { color: var(--gold); }
+ul.plain { margin: 0; padding-left: 1.2em; max-width: 72ch; }
+ul.plain li + li { margin-top: 4px; }
+.empty { color: var(--muted); font-size: 14px; padding: 6px 0; }
+footer { color: var(--muted); font-size: 13px; padding-block: 0 40px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+.card .desc { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.grid.wide { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.steps { display: grid; gap: 8px; }
+.step { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: center; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.step .need { font-family: var(--font-num); font-size: 20px; font-weight: 700; color: var(--accent); }
+.step .need small { font-size: 12px; color: var(--muted); font-weight: 500; display: block; }
+.chip .prob { color: var(--gold); font-family: var(--font-num); font-weight: 700; margin-left: 4px; }
+h3.sub { font-size: 15px; margin: 16px 0 8px; color: var(--muted); font-weight: 500; }
+.pair .desc { display: block; font-size: 13px; color: var(--muted); }
+</style>
+<header class="top wrap"><div class="eyebrow">天使之戀 Online</div>
+<h1>物品更新 <span class="ver"><s>0.2.0.2</s> → 0.2.0.3</span></h1>
+<p class="lede">這版新增 6 件物品。</p>
+<input id="q" type="search" placeholder="搜尋名稱或編號" aria-label="搜尋名稱或編號" style="margin-top:18px;padding:10px 14px;width:100%;max-width:320px"></header>
+<main class="wrap"><div style="display:flex;gap:24px;align-items:center;padding:20px;margin-bottom:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px" data-k="2026-巴哈遊戲金賞紀念徽章 87907"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACIAAAAgCAYAAAB3j6rJAAAHKUlEQVR4nK2XQWgc1xnHfzITeAtrmIE17IAEeqCARligWaKDRH2wwAfL5GAbCsUkkKg+uIoLdYwPrvAhbHIIdg9t5B5aNSe7ByP5YKIcSrcHh92DQGOw0QgseIIszEAX5oEX9h0WtrwZ2ZYTua1tfTC8nZ23s//3fd///39vKJwKOSjUk2jgOy/vjQEcyByQ4+EQhxz7/upl6O1o4JddEJL5X51ndkbiih53/3KXxoMGyaNo4E8dLpihn2ZEtNXAVOdJ/DlKbin/ziXjwknB4oced+7HfHmtnqfIPUQwrwJJ44EX1hGjc1DJ4Ci4VQ9blcb9TWoi5a/XA6INxdJvljAY3EMq05HnH8xONPDCpQKESOC9AkQcK6J7TQLXkHQF648F585KFi5feFHGQ+uRvDGH59h6JvHaMXKqilsuodMM80Tx3XUX0deUBPSEId1RXPhlwOajGVr/aCF2okGrC+E7lMqJbeMJgTw5z+enejRamsYPGbVfBKhUs3DaxQeal+oIUfyoNBIQfFHns8vgVQyN7xWB0O+UkSMuEM6EfHMl4PwJycqNgOWPDPEPEXFLEYx6KLtqR1M7pqk5Gvm4hfro1wgU39xd5MLFGggX3qFMjidAfjDHmU/WSdoKGUhu/i7kn18Z1lrgHxNkTzfzyU0nIPj4HJ7VEmD1XgsZnmPhdEjz3iZxahn2thlxBXHHQ2038YclKlac+XSNtYfw+VmBrAp0qrHUEdNzeCfPE3dh05SYu7ZI8nCN+pVlEiPeiUEOXUOWJrhViRAGWXHRTomlr9eBeRY/yfWC9LFCll3i+3dYvXGLhfWb6I1V6l+tEXV8MpOA1gPveSPtRWY0BkEwHvxXkE5qoJopcAS8J6hN9mjEICuC+u0mwZQk+HgB9X2TnlNCO4YLa4vonU2aUYtmW7B0qcpcKPFEj17uBUWkHYNbqaE6cPWLzYEy5rWAjiR9MLtNSqKEeQbVMcnMpItx/JwlS9fXUBvLpL5HqhXhKch2YxoKVNdl7W8+i6fBdxSin+I5towa09XIihWaLeaP91j9Y42F4y5qOz6woY8EU+GQ0SlumbxPWjslZidBjviUKrPU+k1qoWTu8jzzHwrWbtzh1tebZDsN6hc1oeujdlOEA265KIsMQjzXzbNs+kVmvErGwqc+C2MuelcNXqusNoTwSKJNjCMJx0H0DVvthJuXV3G7Kh/vbBQyuHRJY9oCugpMQpImGOs/078nfaby+14fXNfLRzQEw3DzDxPMuBD/JDNHrKCJShVjRL4C1VZkXfBHXMz2MmlXs74L9euNfEy6mtXbNVwjsYzToldkYVQipm9iTAvXkQTHZ6FvKDnkZcp7x/FQacbVa5K5qniN11hBAvzxWfxhn/hfawitckrGHU1Lgx0nKnuN2BVokpdvmqyTxuskKgHfw1jjtgQQLnJyPp8SPdnKwfmjUL8mX+mX3H2tcVXHZmBkFs8xiKRB/CRGGbA9tB/50mk9CPwiCxZ7yYXq5HIOwkXBiP1zgShbyfNsbayhkkRblBxDpnWevXg3Y/VhwnrsD70wPbvqdLs1cHcjVN+aOyQHgLBlzE4GBONVTL/Yq3A0wJQNVUeh0h6eUIhjAZTtwwx0hqi4+KEHcYzq9qCfWXzMTk9w635zYCn9Yof2XBXF3nWgVFtptw5ogXa2KOFRPepi2iuoXYUcrWKOCjAKkxpENcR0FUls8B1Doi2zSiQdQ6lsHT3BGu7PWPM/o28XaIps9D0ynaGexoiuVeMQlap9cxNMGiHKNeT0LOaom1uIDTnskqWKuROz+aLfHAhWsgXC6eUvk6M+mgAzfp4g1HhOCbVh4N97abM60i0MM1MJamcr74801QTjE0RR8eyNgQRT4ZCln0pN/rJoOyE8MQ/tFZKNgvbBsMh7IIls0xdybzoKeeoMouwVzNkTOntv3jYj6w80fqUoS3h8AqPWSR5n+TNvNEELhREx3hjojkJ0PNtRBZhgFjm8ly2rcZ2X9H9jIHEfVh5s5aux6ondQjpQqhaUtiE8iRgJEdMhWjVIlN0GK+KN74oJ/SIPGT7Jnkm+MZBgPBiqf6vRuRJnhcdYGdd7ADyZn4fscSPXkpHQng5IO1kO3sq9vXS3R/Jj8sKN3xiIDX88GFq8odBdH9VOcuoaDaqVkTwteCAqQS5o7gdzxYarnSDfDzC6GLd2NV9+m7z+gPX/RvQoGoRlwfptCW5GtmtZUiIYk3kjJjqDvkC+P0H6YyHtWSdBjlsP0nz22yab5Zd7k7cG8jzsUWLhYkBtJCMY80l0kgudTb9fsSaqCcasqRamZxlVvxKz0i4y+/w9b1Wa/WHGwqGrf45pPoVoxzaeX9i+7R/hIYTIhc6qqS3hrT8pVtJXQRxKRtgX1otcIVg461Ib3Ts322OCfaYylv9uEKPywK3ioQI5CJhlVU7Q/s9NdH/8BypNamKy4qZYAAAAAElFTkSuQmCC" alt="2026-巴哈遊戲金賞紀念徽章" style="width:96px;height:96px;object-fit:contain;image-rendering:pixelated;background:var(--icon-bg);border-radius:8px"><div><b style="font-size:1.3em">2026-巴哈遊戲金賞紀念徽章</b> <span style="color:var(--muted)">#87907</span><div style="color:var(--muted)">徽章．HP +10%、MP +10%、攻擊 +50、魔攻 +50、負重 +5000．裝備綁定、不可交易</div></div></div><div style="display:flex;gap:24px;align-items:center;padding:20px;margin-bottom:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px" data-k="一級紅水晶(7天) 87908"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAADaklEQVR4nM2YP2jbQBjFn4IKZ1BABg82OGCBOxg61KEd7K0eDV26duzYMd3aMWOytaPHZEu2OFM9xkMgGj1Kg0EaDBLEoIMeqHz6k8iOG3ySkuaBUM5/Tr+877t3koEXJqWMSQ7fGKHDgSsBmLZVypy5NWgbYfixF4ZNhF9b9bDofDtFvtxtGeH3PR1glWj8U7j41CwGtVME5osakEOArt+9fgYXRZzKDdRQgc8MgNEBao2V98ipXssInw1o0DbCETzo3X2gaQC79w6luhIWhm15qJ08pTpQA7B6A3jdAfRqfGzQGbekndqRhRkyoK9VoBtGXKqqDmgPHSKx1CmJRpcCMlTgW43FJSJ3UhBy6xGdwI3+mVKBui0jPCKYVwx6O3GHQLQqsLu5ZJGaBtj7wbaXgbotzKEGVCsMYAzYS4DmFuA6/+whfBiCazqchV8eULdlhLS89zUWXZhR5hAMgU3NGKpWX/1SbwBeNwARRH3kch6dSwEiHSwtYAlgPotDcOkDPIgTmsaCI5UlgOoygE4zi+Q1HqAiApTWQz/UjAPUM1kYGgPwNR2zBAD8HpDk3HJM5q5SCpBpW8oY8V4ViUpkTgHzClCTftKq0BsNpJ3EqKeWXuyk4JgtVwELl4w0BUMPmYnJhekkdoou3u6gTqlN6nTjMnp+9J6z5ljhkpm2pRyxDVmzcOPykVOpCOpdH3jbj1YZun04aSnLAkqb1dy0VqgsWVFoUi5RgjMGy3Ego62BqiLAmG3YItJy0JkOKiGtqIBHGTW6nGy95KWAJnNXuRCZ5k5F/bMugqH8uZ5ivPAxlbitldrLOIBfbC0EqXGpgSOHMlnDOS7MGyl3pIFM21LOsxGQOpSFoTONfQ+nrpw70kAkTwBudtX4lNr8LnNwG48nl+Pos7KSBjJtSzlR9YcuUd8kzmDh4PjazPVIlOsWdsxWd3fu+fCXAfgf2r84+GwmlT2FgTwBnGdc4r4HTu4kzT26vqGl9nxApm0pI/XeJe77CMgZSmzOo6Vu2tttpqUAkZy15ubJ36eWk7tchYAYgJFWX8kogjrxeaHn+9xAU9tSzkQFtJMxlSrF4Qg68s5YECh1aazq0ZlaeExbGf6zhvTrRxPh7xrCbR91nswhUloiqyRvtr5jxCM6ZnXM1BfwY9VT6C8rPnY0bUNOXAAAAABJRU5ErkJggg==" alt="一級紅水晶(7天)" style="width:96px;height:96px;object-fit:contain;image-rendering:pixelated;background:var(--icon-bg);border-radius:8px"><div><b style="font-size:1.3em">一級紅水晶(7天)</b> <span style="color:var(--muted)">#87908</span><div style="color:var(--muted)">使用後回復 HP 2000，不消耗，7 天到期．不可交易、不可存倉庫</div></div></div><div style="display:flex;gap:24px;align-items:center;padding:20px;margin-bottom:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px" data-k="一級藍水晶(7天) 87909"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAAEA0lEQVR4nM2XP2jcVhzHPxc0vAMbnsAFHbRggQcf1GAHF+KQJQYPNXTpUCghQ9ux0CVdSjtmTLZ09Oh0crZcp/qGgi9DyB3EcAEX3mCDBDZIYIEeVKDy9HS+EGgr6c5tfiDQv3v3ed/v7/fTe/CeRWseg/hfPsxJAjg9Qo2GcxmzOcyt7XzrMM/5Ic+9T7/NZx3vxkww6xu53PiR9iKgIVx9gnfn8/x/AfLXN/LU/QZ/ZxspgAXAhXD3AG+nuVLNFXI6sHyP7hp0HAvDkj3Cz57gb27l/xmQv7mdRx/tcXNH4i+BNDeNSk55SFBfH+Hf2s2vHcg3VnUe0JGiUMfNrDhXMBOwJVBfHNRW6kZdGNxd2uI2flfSMepk2ByagLwdywL13RHenepK1VNI+Ijl75EL0N0qraLMoQnQBG5yLSG8u28nUyHendPfhr++kYvuI0SGVWcFOiaXHdCTUTSQANn03D8H/0ygKv5PJSDfzM5/iMC1QKtWFXUGgQOuUeMMOC9HNEAJ7MbQzTRjJ6g6738H8g1M5x5C3CwSWHqCzpp1ZJiAOgfP9KDfS3VWYBvoJroAix2B1iE4Yj5AJtTmA1iEsQD5CcQrkALtj0EOrDuFJyMQfQWbLqxJouIBpJkiNd18XkntHf8Enp29u1rCmHyV4H5g35HEwBidQWRS6K2pah0Q9getuQCp0bDVVj1rhwY1hMFLOHpjbfMNpAudrgTpFpq7bUF6AdowatDpmKpRucrE6wHa27JgMYUShwvQvoDoFLpfgX/fK55vCDBpEyuIzqxCcwVSo2HLX3iUq7sHVpYywhhSx94ygGY034fby2Vemd+GMLxfHah6Y0wU4s1wem0AzguxpteJ7dxFNWoQDgQnVTtQTaDUFcjXPTt1XQIY60opjELmaDumqux5kMDhL3sgxPyBwv6g1VbPrSSTThxDdDlVZwJa2CdgMAiJT3qoF9UqrBZQEZnG6/9sAUqIOJmKZpSZdGpT9q9+fV5LndpAyrSAk2dWJaNIApEp7wTS8htW2AVEpsrGT2upU6vsr0JHEISw6NlPw0Xp3iWINsQRaAm9p4f23eteoKnRsCX/2Lft+k8jBUQBaAN2bhULAhj2HzfaEjVawrqnvWkeaYhDTWqaUqKLqhsfm/ZcvffMDISOkOGzq2yOTjU6sDAmn17195okQ3MgNRq23JM9q5DJn1ij4xSR6cK2+LSHetlsB9t8G5QEkIXTHmTWPxqC46eQNbNrNiAh8MLSmsI6A2Ss259pf98YSL0wnfvAtutMoI1tl8FM6swEVIQjkHHPfieyFLJe7c489/DNnuvDPIff8qpbnX+KhsX5TnIvmaVGvWXG9QEBnvsYnHHjUn+v4y/djLtX1SDBywAAAABJRU5ErkJggg==" alt="一級藍水晶(7天)" style="width:96px;height:96px;object-fit:contain;image-rendering:pixelated;background:var(--icon-bg);border-radius:8px"><div><b style="font-size:1.3em">一級藍水晶(7天)</b> <span style="color:var(--muted)">#87909</span><div style="color:var(--muted)">使用後回復 MP 1600，不消耗，7 天到期．不可交易、不可存倉庫</div></div></div><div style="display:flex;gap:24px;align-items:center;padding:20px;margin-bottom:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px" data-k="童趣小風車 87910"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAhCAYAAACxzQkrAAAFUUlEQVR4nO2YT2jbZhjGfx4+fAIXJEjBggYiyKAODVRmhck0hxhySEIHTW4tDLqyy9zusjIYLTts7U7Jbd2gxdthpIONOIdQ9VBwDxt2oSMetFSBFr5ACjI0IEEN/mAGjU9JaUr/xV1GdtgLRrL96ePR+7zP874SvGW4Q2Zy3W8k7nA+YRfjnbe9sDw5i+MUEDmLPQdUPuomJz85j8iBkRN7C8gdzienPzqHyBqoDuQHnb0FNPvhGZyCm54rFaE68d4BmpkoJ974DGZOoFQ3/c056O0qoGw/qjr58WdYpkAIA105qteFntobQJZpYw7Y0NsCogF1FJbt4A7lE/I2YtDBcotg5lFKIVSMutOAnEl0p0lrVWZ2DZA5aNO85eMeKSM0ZTozCkIZUPqhBoN57OUa0fGZFKj8bp4oK1BjU6k12GNlrOVaUl/2M7sCKH4cIfYJwrbEyJmEjySmacG7BdQ+gbdUY/qQy9zNOlJKpOMi9O5ZgWGaIPJEEzOUTTOp/3Qt848B0VO4Xhn/lyrWfofTR0us3FshWJdENcn0+BRoCuOYCDbB6KOuNyEwLX0cQeVtypBErSatey9SuGOVdZXCEoLK5xdxDtisrK5QHC5QFIKRjmLu6jxyNUDKAGO1hR20tt3M9hQImJxFHDtBedx7oe28sci2G2L11wbOsI1S8O035yg5BZyhrUIG7jcbyNUVpg+X0qzUV1vMxQpjWLcYM12zSaOxyY22jps15PIirYftTN+UyQcBzpBN45af0hOuS0qTUwQDJitKMeuVUA8DuhsxDJiEcUTpL4PGjcU0w4ZSqE5Et6sFsXmus9da2wTTF6DWWpxZXKom0YakPGBTmpyhsRakO+ia0aqLUksA/+4Ktlvk5NkL+DfqzH99YcdMZHdiiOiOnjNpr8tNBeUsio5N1AxhI6aYNbABuxPRoIs1WqQwVk6v98ZKKd1PKekLUPl9N8GyEAecFIDQks6Sfo87iqgdUnsQUF9awIoj3OER6jd87CGHsNelcafF1HgZv9WAIx6YJoZuL86IrpH+M6S9xdEFOnECsTVVCP3ZZyB6IHKG3p3YtomfRMwdKaGnIdmJqT6QVAZtDCEoOgWqV+apfHpRk4nQPrTDeE72waM4439fzairl1BrMnXcp6F9JJVs6i1i03NygrCnuJ4V2BPTLAzkabRDQhVTGC1RW6rS7nT7kc6rZe8dLiSWrgNt/dqRsxBqkLEuYRAywMkJjLEy5mgRel3CuwFOs4Fl2ek1IiuI45BIQfOuJGpWU3G8DtArsTf/DDJuHCZC03iqQltna8vgNBh7tIA1PpU6sR5FonYbtbRA6fiZZ7v2oN2WxOsScaCEfcxB/HY50Xv3naHt4R50EuuIl2ZCrUuUbYMwQcUgJZEu4o2IyldVRgpOSmk6nihFGMXMf1mhu1/fwCxmzkQuzdO88fImuyN2W3psWJUUDviJpiFt81vetH2dkSXRw5seb5/urIVSv93KuEMyiXox4niFkbNzWHkn8X+8/AKoPsqNtOhf9//9hwGF0UI6L2nYYRzjL1WfgV/z8R6HifqggvCmmBJmEt669tyc9NaPQS8L9SRKgeja0b5V9xepLdefu4nmH61MeO0SctlHiRGsifN477nJvwMojiFrpYW+cGUe/+fLL12XZuTuIt07Vbo9sGYu4k1MJX1T9qaINsK0m9dv1QmCxmslnjbUtTYe3QT7NM6pC1jDhWRXAalOnDbX+vIC9duvlvb2aP7ezHidOFETFUx3s//tWpTfd5OLX5x/q2d93YDdyRO7+p4A75Cz6y8f/o//fPwNcC1e+KGSdYkAAAAASUVORK5CYII=" alt="童趣小風車" style="width:96px;height:96px;object-fit:contain;image-rendering:pixelated;background:var(--icon-bg);border-radius:8px"><div><b style="font-size:1.3em">童趣小風車</b> <span style="color:var(--muted)">#87910</span><div style="color:var(--muted)">紙娃娃（左右手都可裝）．一階組合 900．裝備綁定、不可交易</div></div></div><div style="display:flex;gap:24px;align-items:center;padding:20px;margin-bottom:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px" data-k="2026-巴哈遊戲金賞禮盒 87911"><img src="data:image/png;base64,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" alt="2026-巴哈遊戲金賞禮盒" style="width:96px;height:96px;object-fit:contain;image-rendering:pixelated;background:var(--icon-bg);border-radius:8px"><div><b style="font-size:1.3em">2026-巴哈遊戲金賞禮盒</b> <span style="color:var(--muted)">#87911</span><div style="color:var(--muted)">禮物．內容：紀念徽章、一級紅水晶(7天)、一級藍水晶(7天)、童趣小風車各 1，大幸運卡(30分鐘) ×10，飆風捲軸 ×20．不可交易</div></div></div><div style="display:flex;gap:24px;align-items:center;padding:20px;margin-bottom:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px" data-k="飆風捲軸 87912"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB8AAAAhCAYAAAAh3nDkAAAH1UlEQVR4nJ2XT2gc1x3HPwpreAMrmAEZ9oEMfsUCT4jBK+zDiuqQLT5EBkMkUrBFC8F2D1EppO1R9FBCD8XuIVinRu3BRIYE61KsHozXB8PqYLNrkPEEbBiBBbNgwTzIwj7wwpbfm5FsJ1gyfUia1Zud9/39vr9/3xnjkBWfiEduCEaBwpHu5jjZr8+QPEsZOAdKEQwdVFTxUPlZVSB5noy96+yxw4CznZTlRp3mcQ1DSNKU/IjCvoKsb/33nIABgyH4nYoi6ztsP0eFGjFejAwqkO6k+5iVw4BXL84zc3Ya0hScI5wSz+SjhUqEqqgCXCmUUljncCgPZvuWHEheZESVkI4/2Yz2DBg7CHy5HtP8dAFsBjYv6ByIh4Wn+xS7gfdOaA6qUbFfhiPtZeS9jOnZGQY1w+qDNusPE5IfumPv9Fy8aDamS34UhBHsZjCuCHgjtgPFQO4PBTD39/0aV2QvLU/TlOapmDSzZGmb89WARDnc8Xh0ILhf3TbZbuY9o++gqgiF4pomOAIE8iMGiZEGVOCZkKvLLFGgWN/scu1xwocKakDbwcyZ+rtj7oS2LKN1v0UulFcjn+VhBaIoRCUJKooIJmqEYYTr56S9njeyOdvwlGf9nE6S0N21/L4K9ckaK9s9jKA+6b4bXNZAKepThnbiCKrKZ3n6IvUA+miIe5nRcwPUTorLLamEQyluf7dOPGX2z8mFtTAkLfNCC+rwkFJrnGmM1i+dJ9/q+NKZ+e6OT6Rv5897650kmrA0cGTO0fzdkg9X6+vr+LTTmkGes/442S9HqY7cObSCDw4C997nOdGEJpA4l7lgzhS0RtWIUAWocYU2MfHVJeLfXCbSunh4CNG4Yu50TFhV3vPUOX/VjebB4BL3tScJg/HQNxC/JzH961e+u0nyBWHoszr+uFnU/xDy/gAlecHA35s+qln5dJ6vTsce2AErd1tjB4J3n3THWmmKe+WKUntziSfWkjqISq8lg9Jbq/DK+VBoFXmGOlsdOltd/3n+TF26oA/3obTn1uH6DjccvGZE/hxRzK/fI08TvyeJJJ4L7eqIIgwUtVqIPaJY3u5xfdexvANrj7r7eXYouI9zVWHtXsJA+y/LqKqvbEyjyfza7eLLQ8fGF1fQNY1VAemupTahsUNo7+Sk26+B3wtcIMWT2sl4//9gPGBx/R7fXvjVa6+B9OaqN9Z8MocKQz9YpKykvnX152d/cBCw9HctXucWt9vb3w9rNVp/uEJ03ND8x43XhvYdZrbpqZdWXK9pP/nU5Ie+OdVCNXpv8Hw3pa61zGT0qXrRYqVcNjeJjGHu62/eNvbLP2EuXipyYkIX5Vi2aWmYZq9lvw94UFEsnDTkeU78+WVPr2SzjNpw0hSDpQyFn2rltfXFFVwv84gyXtkzpmSTcr3VXs2kKW6UKkTipc82oFtMYlnd79fQx2PMZ5f805J8tgxJfbZJ2m37z7XT07jdzM9z1x+Q9x1Jz9KsgZssZvq+57WJ2mh+qsaNTxrMTSpCl/PNZ3Pkz4pSkpXcWiPPMpp/v+aNE5+k4WhjcCKvhgNm/naDeLaJ3U79M3Y3I91OWf3jZZZ+WUeFETcuznkGKnvA658vYIzxVE0f02TPUta/X6djcyTpNn67QHxuDnOsbJ1vrNqkId3q0L21Ruvfq6gfLUZrH45MknXosG7AjQcFg5v/XIFKmzGvWBoxzdlmqUoKZeLX0DH40bH5uEMrSTHHDapvqZ9reg+LjrZGcveOZ0gfjdDVsHhWJJdSXN9KuN1z9HopN65e9gJ0436LxNqxikwZJdLnp8Bl7INI0fy4SeO09RR2tqF1t0Xrv79Al7pNZkCzXi8w5Zy9OSCTT84oc27l5iqJZH212BirHzejxQlFLDE8qv2gCCc00dHSg721J43l+qPz6iaz1o/VsBoRVSVJ98qqqAIZncsPE6KpGIMjeynPOHSoZMyOVayocSVAjl6WefWiosy3SDFCWmsQRUU9lQJS9JnW02hhKbd+a+U/G56FxXoxPp21bGY5aX/ATBWurd/zCZv1MjYetOBxQkWyttO3XuRJAxXpm9ncf0l+pYfrSeOVi/c8KBkodZqohtbGBk6kllK0txKaZyWrQzoPEwIVeD3gk6wMS/YiK6IqbxT5CTNa3uxSryrmjmnMRFTMZdHeWUbyMifXmkhCIsJRhop0q2rIHUm456lnSJ7p7mReeNQbM146Lf36MnM1RbZrsXlOGEVEZQ74Uus9T8eCj8woGyra3aeYasDClMGEoS+zPUPyXo/cWn94raaR1mLTAjjZ6fnTug7au10WnWPhwjzzXy75rijARsI3EeKOqLc7XPqkeIswZ+JRr+/oPnyKrgaejQVjMBNFAsqYzF6kXka3kwQTKm4/SvnzhMJVQ+xOj6cOVh4nLF2IPLCoWukP9atiyBpPB8U4/pl6TR8VL3bmnBmluSLbztjYyYgnNYs6pD6hcRJypciHA+JK6BnY6DvCspNHFXzvX/nXKokJaZ6ZYfpETPfmqjfa+aZ7iHr96Zo7aUaZg+VThpmTMbfvt4jHFRsvMlae92iqQibLy6I62aD7ZNM3sTAMMeNiVED7WUp3+5B3tYNWfbLmX5sXG9MMtjqcnzLckUMl7qLPq34MH3r2/wW+b8RH9dFeQ/GTUKbeD29LpYPW/wAmjNQxI3FVwAAAAABJRU5ErkJggg==" alt="飆風捲軸" style="width:96px;height:96px;object-fit:contain;image-rendering:pixelated;background:var(--icon-bg);border-radius:8px"><div><b style="font-size:1.3em">飆風捲軸</b> <span style="color:var(--muted)">#87912</span><div style="color:var(--muted)">移動速度 +20%，30 分鐘．可堆疊．不可交易、不可存倉庫</div></div></div></main>
+<footer class="wrap">資料來源：遊戲安裝資料夾的資源包（唯讀解包），比對日期 2026-12-29。</footer>
+<script>
+const q = document.getElementById("q");
+q.addEventListener("input", () => {
+  const v = q.value.trim().toLowerCase();
+  document.querySelectorAll("[data-k]").forEach((el) => { el.style.display = !v || el.dataset.k.includes(v) ? "flex" : "none"; });
+});
+</script>
+</html>
